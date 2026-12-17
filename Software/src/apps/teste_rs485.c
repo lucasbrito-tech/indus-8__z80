@@ -1,18 +1,5 @@
 
-extern void lcd_init(void);
-extern void lcd_clear(void);
-extern void lcd_print(const char *texto) __z88dk_fastcall;
-extern void lcd_line2(void);
-
-extern unsigned char key_get(void);
-
-extern void uart_init(void);
-extern void uart_send(unsigned char dado) __z88dk_fastcall;
-extern unsigned char uart_receive(void);
-extern void uart_wait_tx_complete(void);
-
-extern void rs485_transmit(void);
-extern void rs485_receive(void);
+#include "bios.h"
 
 void main(void)
 {
@@ -31,19 +18,18 @@ void main(void)
 
         tecla = key_get();
 
+        lcd_clear();
+        lcd_print("AGUARDANDO...");
+
         // Transmissao
         rs485_transmit();
+
         uart_send(tecla);
         uart_wait_tx_complete();
 
-        // Retorna para recepcao
+        // Recepcao
         rs485_receive();
 
-        // Indica que esta aguardando
-        lcd_clear();
-        lcd_print("AGUARDANDO...");
-        
-        // Recebe os 12 caracteres
         for (unsigned char i = 0; i < 12; i++)
         {
             resposta[i] = uart_receive();
@@ -51,7 +37,7 @@ void main(void)
 
         resposta[12] = '\0';
 
-        // Exibe resposta
+        // Apresentacao
         lcd_clear();
         lcd_print("RESPOSTA ARDUINO");
         lcd_line2();
