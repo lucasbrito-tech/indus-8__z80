@@ -22,7 +22,7 @@ if (!(Test-Path $romFile)) {
 $symbols = @{}
 
 Get-Content $mapFile | ForEach-Object {
-    if ($_ -match '^\s*_(lcd_init|lcd_clear|lcd_line2|lcd_set_cursor|lcd_print|lcd_print_uint|key_get|uart_init|uart_send|uart_receive|uart_available|uart_wait_tx_complete|uart_receive_timeout|rs485_transmit|rs485_receive)\s*=\s*\$([0-9A-Fa-f]+)') {
+    if ($_ -match '^\s*_(lcd_init|lcd_clear|lcd_line2|lcd_set_cursor|lcd_print|lcd_print_uint|key_get|uart_init|uart_send|uart_receive|uart_available|uart_wait_tx_complete|uart_receive_timeout|rs485_transmit|rs485_receive|teste_retorno)\s*=\s*\$([0-9A-Fa-f]+)') {
         $symbols[$matches[1]] = [Convert]::ToInt32($matches[2], 16)
     }
 }
@@ -30,7 +30,7 @@ Get-Content $mapFile | ForEach-Object {
 # Entradas da tabela
 $entries = @(
     @{ Name = "BIOS_LCD_INIT"; Symbol = "lcd_init" },
-    @{ Name = "BIOS_LCD_CLEAR"; Symbol = "lcd_clear" },
+    @{ Name = "BIOS_LCD_CLEAR"; Symbol = "teste_retorno" },
     @{ Name = "BIOS_LCD_LINE2"; Symbol = "lcd_line2" },
     @{ Name = "BIOS_LCD_SET_CURSOR"; Symbol = "lcd_set_cursor" },
     @{ Name = "BIOS_LCD_PRINT"; Symbol = "lcd_print" },

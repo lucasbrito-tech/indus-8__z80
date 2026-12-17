@@ -1,21 +1,19 @@
 
 #include "lcd.h"
 
-#define BIOS_LCD_INIT  ((void (*)(void))0x7F00)
-#define BIOS_LCD_CLEAR ((void (*)(void))0x7F03)
+#define TESTE_RETORNO ((void (*)(void))0x002E)
 
 void main(void)
 {
-    /* Etapa 1: inicialização direta da BIOS */
     lcd_init();
     lcd_clear();
-    lcd_print("ETAPA 1 OK");
 
-    /* Etapa 2: chamada indireta pela tabela */
-    BIOS_LCD_CLEAR();
+    lcd_print("ANTES DO SALTO");
 
-    /* Etapa 3: verificar se retornou da chamada */
-    lcd_print("ETAPA 2 OK");
+    TESTE_RETORNO();
+
+    lcd_clear();
+    lcd_print("RETORNO OK");
 
     while (1) {}
 }
