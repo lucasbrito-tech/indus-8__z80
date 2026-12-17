@@ -1,0 +1,17 @@
+Mapa de memória.
+Mapa lógico de 64 KB do Z80. 
+
+EEPROM 32 KB – código permanente
+0000h - 7FFFh
+
+BIOS
+Boot
+Kernel + aplicações
+
+SRAM 32 KB – dados temporários
+8000h - FFFFh
+
+Framebuffer: 8000h–83FFh · 1 KB
+Variáveis e dados do sistema: Área proposta a partir de 8400h
+Buffers e dados das aplicações: A definir conforme o projeto
+Pilha (Stack): Cresce a partir de FFFEh em direção aos endereços menores
