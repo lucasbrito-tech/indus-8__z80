@@ -1,41 +1,28 @@
 
-; ============================================================
-; Rotinas iniciais do display ST7920
-; Computador INDUS-8
-;
-; 8255:
-; PA = dados do LCD
-; PC4 = RS
-; PC5 = E
-; PC6 = RESET
-; PC7 = MAX485 em recepcao
-; ============================================================
-
 SECTION code_user
 
-PUBLIC _lcd_test
+PUBLIC _lcd_init
+PUBLIC _lcd_clear
+PUBLIC _lcd_print
+PUBLIC _lcd_line2
 
-; ============================================================
-; FUNCAO CHAMADA PELO PROGRAMA C
-; ============================================================
-
-_lcd_test:
-
-    ; Configura o 8255
+; -----------------------------------------
+; Inicializacao do LCD e da PPI
+; -----------------------------------------
+_lcd_init:
     LD A,$81
     OUT ($03),A
 
-    ; Mantem LCD em reset
+    ; Libera o RESET do LCD
     LD A,$00
     OUT ($02),A
     CALL DELAY_SHORT
 
-    ; Libera reset
     LD A,$40
     OUT ($02),A
     CALL DELAY_SHORT
 
-    ; Inicializa ST7920
+    ; Configuracao do LCD
     LD A,$30
     CALL LCD_CMD
 
@@ -49,24 +36,46 @@ _lcd_test:
     LD A,$06
     CALL LCD_CMD
 
-    ; Posiciona cursor no inicio da primeira linha
     LD A,$80
     CALL LCD_CMD
 
-    ; Escreve mensagem
-    LD HL,TEXTO_TESTE
-    CALL LCD_PRINT
-
     RET
 
+; -----------------------------------------
+; Limpa o display
+; -----------------------------------------
+_lcd_clear:
+    LD A,$01
+    CALL LCD_CMD
+    CALL DELAY_SHORT
+    RET
 
-; ============================================================
-; ENVIA COMANDO AO LCD
-; Entrada: A = comando
-; ============================================================
+; -----------------------------------------
+; Posiciona na segunda linha
+; -----------------------------------------
+_lcd_line2:
+    LD A,$90
+    CALL LCD_CMD
+    RET
 
+; -----------------------------------------
+; Imprime string terminada em zero
+; Recebe endereco em HL
+; -----------------------------------------
+_lcd_print:
+LCD_PRINT_LOOP:
+    LD A,(HL)
+    OR A
+    RET Z
+
+    CALL LCD_DATA
+    INC HL
+    JP LCD_PRINT_LOOP
+
+; -----------------------------------------
+; Envia comando ao LCD
+; -----------------------------------------
 LCD_CMD:
-
     PUSH AF
 
     OUT ($00),A
@@ -83,14 +92,10 @@ LCD_CMD:
     POP AF
     RET
 
-
-; ============================================================
-; ENVIA CARACTERE AO LCD
-; Entrada: A = caractere
-; ============================================================
-
+; -----------------------------------------
+; Envia caractere ao LCD
+; -----------------------------------------
 LCD_DATA:
-
     PUSH AF
 
     OUT ($00),A
@@ -107,52 +112,16 @@ LCD_DATA:
     POP AF
     RET
 
-
-; ============================================================
-; ESCREVE STRING TERMINADA EM ZERO
-; Entrada: HL = endereco da string
-; ============================================================
-
-LCD_PRINT:
-
-LCD_PRINT_LOOP:
-
-    LD A,(HL)
-
-    OR A
-    RET Z
-
-    CALL LCD_DATA
-
-    INC HL
-
-    JP LCD_PRINT_LOOP
-
-
-; ============================================================
-; ATRASO CURTO
-; ============================================================
-
+; -----------------------------------------
+; Pequeno atraso
+; -----------------------------------------
 DELAY_SHORT:
-
     LD BC,$0BB8
 
 DELAY_SHORT_LOOP:
-
     DEC BC
-
     LD A,B
     OR C
-
     JP NZ,DELAY_SHORT_LOOP
 
     RET
-
-
-; ============================================================
-; TEXTO DE TESTE
-; ============================================================
-
-TEXTO_TESTE:
-
-    defb "Z88DK + Z80 OK",0
